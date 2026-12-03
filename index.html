@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALFA IAS ACADEMY - Self-Evaluation Test</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        alfa: {
+                            navy: '#0f172a',
+                            royal: '#1e3a8a',
+                            accent: '#2563eb',
+                            gold: '#d97706',
+                            light: '#f8fafc',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Disable Text Selection and Copying */
+        * {
+            -webkit-user-select: none !important;
+            -moz-user-select: none !important;
+            -ms-user-select: none !important;
+            user-select: none !important;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Custom Scrollbar for Questions Dropdown Grid */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Custom Checkbox/Radio Styling */
+        .option-card {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-card:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-slate-800 bg-slate-100" oncopy="return false" oncut="return false" onpaste="return false" oncontextmenu="return false">
+
+    <!-- Header Component -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-950 text-white shadow-lg sticky top-0 z-50 border-b-2 border-amber-500">
+        <div class="max-w-5xl mx-auto px-4 py-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left">
+            <div>
+                <div class="flex items-center justify-center md:justify-start space-x-3">
+                    <span class="bg-amber-500 text-slate-900 text-xs font-black px-2.5 py-1 rounded tracking-wider uppercase">Official Test</span>
+                    <span class="text-amber-400 text-xs tracking-widest uppercase font-semibold">Self-Evaluation Portal</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1">ALFA IAS ACADEMY</h1>
+                <p class="text-blue-200 text-sm font-medium mt-0.5">Multiple Choice Questions Self-Evaluation Test</p>
+                <div class="inline-block mt-2 bg-blue-900/80 border border-blue-700/60 rounded-lg px-3 py-1">
+                    <h2 class="text-xs sm:text-sm font-bold text-amber-300">General Knowledge [Code-25ALFAGK005E QUIZ]</h2>
+                </div>
+            </div>
+            
+            <!-- Overall Progress Summary Box -->
+            <div class="bg-white/10 backdrop-blur-md rounded-xl p-3 border border-white/20 min-w-[200px] text-center shadow-inner">
+                <div class="text-xs text-blue-200 uppercase font-semibold tracking-wider">Attempted Progress</div>
+                <div class="text-2xl font-black text-amber-400 my-0.5"><span id="attempted-count">0</span> / 100</div>
+                <div class="w-full bg-blue-950/60 rounded-full h-2 overflow-hidden border border-blue-700/40">
+                    <div id="overall-progress-bar" class="bg-amber-400 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Quiz Area -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-grow">
+        
+        <!-- Navigation & Quick Jump Controls Toolbar -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Quick Question Select Dropdown -->
+            <div class="flex items-center space-x-2 w-full sm:w-auto">
+                <label for="question-select" class="text-sm font-semibold text-slate-700 whitespace-nowrap">Jump to Question:</label>
+                <select id="question-select" onchange="jumpToQuestion(this.value)" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2 font-medium cursor-pointer">
+                    <!-- Dropdown options populated dynamically by JavaScript -->
+                </select>
+            </div>
+
+            <!-- Quick Navigation Grid Modal Toggle -->
+            <button onclick="toggleGridModal()" class="w-full sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2 rounded-lg text-sm border border-slate-300 flex items-center justify-center gap-2 transition-colors">
+                <i class="fa-solid fa-th-large text-blue-600"></i>
+                <span>View Question Palette</span>
+            </button>
+
+            <!-- Question Counter -->
+            <div class="text-sm font-bold text-slate-600 w-full sm:w-auto text-right sm:text-left">
+                Question <span id="current-q-num" class="text-blue-600 text-lg">1</span> of 100
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden transition-all duration-300">
+            <!-- Top Progress Indicator Line -->
+            <div class="w-full bg-slate-100 h-1.5">
+                <div id="question-progress-bar" class="bg-blue-600 h-1.5 transition-all duration-300" style="width: 1%"></div>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <!-- Question Header / Text -->
+                <div class="flex items-start gap-4 mb-6">
+                    <span id="question-badge" class="bg-blue-100 text-blue-800 text-sm font-black px-3 py-1.5 rounded-lg whitespace-nowrap">
+                        Q 1
+                    </span>
+                    <h3 id="question-text" class="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed pt-0.5 whitespace-pre-line">
+                        <!-- Question content injected by JS -->
+                    </h3>
+                </div>
+
+                <!-- Options List Container -->
+                <div id="options-container" class="space-y-3 mb-6">
+                    <!-- Options populated by JS -->
+                </div>
+
+                <!-- Answer Reveal Box (Hidden until option is selected) -->
+                <div id="answer-box" class="hidden mt-6 p-4 rounded-xl border-l-4 border-emerald-500 bg-emerald-50 text-emerald-950 transition-all duration-300 animate-fade-in shadow-sm">
+                    <div class="flex items-center space-x-2 font-bold text-emerald-800 text-base mb-1">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        <span>Correct Answer:</span>
+                        <span id="correct-answer-text" class="text-emerald-950 font-black text-lg bg-emerald-200/60 px-2 py-0.5 rounded"></span>
+                    </div>
+                    <p class="text-xs text-emerald-700 mt-1">This answer key is derived directly from the ALFA IAS ACADEMY Official Test Key.</p>
+                </div>
+            </div>
+
+            <!-- Footer Navigation Controls -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+                <button id="prev-btn" onclick="navigateQuestion(-1)" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed font-bold px-5 py-2.5 rounded-xl shadow-sm flex items-center gap-2 transition-all">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Previous</span>
+                </button>
+
+                <button id="next-btn" onclick="navigateQuestion(1)" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 transition-all">
+                    <span>Next</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Question Palette / Quick Navigation Grid Modal -->
+    <div id="grid-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-th text-amber-400"></i>
+                    <h3 class="font-bold text-lg">Question Palette (1 - 100)</h3>
+                </div>
+                <button onclick="toggleGridModal()" class="text-slate-400 hover:text-white text-xl font-bold p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="p-4 bg-slate-50 border-b border-slate-200 text-xs flex flex-wrap items-center justify-around gap-2 text-slate-600">
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> Attempted</div>
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-slate-200 border border-slate-300 inline-block"></span> Unattempted</div>
+                <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-blue-600 inline-block"></span> Current</div>
+            </div>
+
+            <div id="palette-grid" class="p-6 overflow-y-auto grid grid-cols-5 sm:grid-cols-10 gap-2 max-h-[60vh]">
+                <!-- Question status buttons generated by JS -->
+            </div>
+
+            <div class="p-4 bg-slate-100 border-t border-slate-200 text-right">
+                <button onclick="toggleGridModal()" class="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-2 rounded-xl text-sm transition-colors">
+                    Close Palette
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-xs mt-8">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-semibold text-slate-300">ALFA IAS ACADEMY — Competitive Examinations Coaching Centre</p>
+            <p class="mt-1 text-slate-500">General Knowledge [Code-25ALFAGK005E QUIZ] — All Rights Reserved.</p>
+            <p class="mt-2 text-amber-500/80 text-[10px] uppercase tracking-widest"><i class="fa-solid fa-shield-halved mr-1"></i> Copy Protection Enabled</p>
+        </div>
+    </footer>
+
+    <script>
+        // 100 Complete Questions Dataset derived from the user request
+        const questionsData = [
+            { id: 1, question: "In which one of the following is the anus absent ?", options: { A: "Leech", B: "Roundworm", C: "Earthworm", D: "Flatworm" }, ans: "(D)" },
+            { id: 2, question: "Which type of jaw suspension is found in mammals ?", options: { A: "Autostylic", B: "Holostylic", C: "Craniostylic", D: "Hyostylic" }, ans: "(A)" },
+            { id: 3, question: "Synthesis of urea in liver takes place by—", options: { A: "Nitrogen cycle", B: "Krebs’ cycle", C: "Glycolysis", D: "Ornithine cycle" }, ans: "(D)" },
+            { id: 4, question: "Sexual dimorphism is found in—", options: { A: "Hydra", B: "Earthworm", C: "Ascaris", D: "Fasciola" }, ans: "(B)" },
+            { id: 5, question: "Which of the following animals has a nervous system but no brain ?", options: { A: "Amoeba", B: "Hydra", C: "Cockroach", D: "Earthworm" }, ans: "(B)" },
+            { id: 6, question: "Aristotle’s Lantern occurs in—", options: { A: "Asteroidea", B: "Echinoidea", C: "Holothuroidea", D: "Crinoidea" }, ans: "(B)" },
+            { id: 7, question: "Neoteny is observed in—", options: { A: "Ambystoma", B: "Alytes", C: "Sycon", D: "Sacculina" }, ans: "(A)" },
+            { id: 8, question: "Kidneys are vital organs of the body because they help in—", options: { A: "Regulation of body fluids", B: "Regulation of acid-base balance", C: "Removal of metabolic wastes", D: "All of these functions" }, ans: "(D)" },
+            { id: 9, question: "The infective stage of malarial parasite is—", options: { A: "Trophozoite", B: "Merozoite", C: "Sporozoite", D: "Cyst" }, ans: "(C)" },
+            { id: 10, question: "Parasitic castration occurs in—", options: { A: "Fasciola", B: "Nereis", C: "Sacculina", D: "Palaemon" }, ans: "(C)" },
+            { id: 11, question: "Which one among the following statements is correct? In digestive system of living organisms–", options: { A: "glucose is broken down into glycerol", B: "glucose is converted into glycogen", C: "glucose is broken down into carbon dioxide and water", D: "proteins are broken down into amino acids" }, ans: "(D)" },
+            { id: 12, question: "Which one among the following rocks does not belong to the same group?", options: { A: "Shale", B: "Limestone", C: "Slate", D: "Sandstone" }, ans: "(C)" },
+            { id: 13, question: "Consider the following statements–\n1. Diamond is hard and graphite is soft.\n2. Diamond is soft and graphite is hard.\n3. Diamond is a bad conductor but graphite is a good conductor.\n4. Diamond is a good conductor but graphite is a bad conductor.\nWhich of the statements given above is/are correct?", options: { A: "1 and 3", B: "1 only", C: "2 and 3", D: "1 and 4" }, ans: "(A)" },
+            { id: 14, question: "The most important raw materials used in the manufacture of cement are–", options: { A: "Potassium nitrate, charcoal and sulphur", B: "Limestone, clay and gypsum", C: "Transition metal oxides, sodium hydroxide or potassium hydroxide", D: "Limestone, sodium carbonate and silica" }, ans: "(B)" },
+            { id: 15, question: "Which one among the following equations is correctly balanced ?", options: { A: "NaOH + Al + H2O → 2H2 + NaAlO2", B: "2NaOH + 2Al + 2 H2O → 3H2 + 2NaAlO2", C: "2NaOH + 2Al + 3 H2O → 4H2 + 2NaAlO2", D: "2NaOH + 2Al + H2O → H2 + 2NaAlO2" }, ans: "(B)" },
+            { id: 16, question: "Three elements Na, S and O combine to form a compound Na2SO3. What is the valency of S in this compound?", options: { A: "2+", B: "4+", C: "6+", D: "8+" }, ans: "(B)" },
+            { id: 17, question: "Which one among the following is the equivalent weight of sulphuric acid? (Atomic weight: H = 1, S = 32, O=16)", options: { A: "98", B: "60", C: "100", D: "49" }, ans: "(D)" },
+            { id: 18, question: "In which of the following district is Khond tribal people live predominantly?", options: { A: "Andhra Pradesh", B: "Bihar", C: "Odisha", D: "Manipur" }, ans: "(C)" },
+            { id: 19, question: "Which one among the following is a double salt ?", options: { A: "K4[Fe(CN)6]", B: "K2SO4•Al2 (SO4)3•24H2O", C: "CuSO4•5H2O", D: "NaCl" }, ans: "(B)" },
+            { id: 20, question: "Which one among the following is the correct order of strength of acids?", options: { A: "H2SO4 > H3PO3 > CH3COOH", B: "H3PO3 > H2SO4 > CH3COOH", C: "CH3COOH > H3PO3 > H2SO4", D: "CH3COOH > H2SO4 > H3PO3" }, ans: "(A)" },
+            { id: 21, question: "Which Peshwa started a long campaign against the sidis of Janjira ?", options: { A: "Balaji Vishwanath", B: "Baji Rao I", C: "Balaji Baji Rao", D: "Madhav Rao" }, ans: "(B)" },
+            { id: 22, question: "Who was the founder of the Widow Remarriage Association in the 19th century ?", options: { A: "Raja Rammohan Roy", B: "Vishnu Shastri Pandit", C: "Ramabai", D: "Gopal Hari Deshmukh" }, ans: "(B)" },
+            { id: 23, question: "Shahu was granted the Chauth and Sardeshmukhi of the Deccan during the reign of—", options: { A: "Bahadur Shah", B: "Jahandar Shah", C: "Farrukh Siyar", D: "Muhammad Shah" }, ans: "(C)" },
+            { id: 24, question: "Farrukh Siyar was deposed and killed by—", options: { A: "Zulfiqar Khan", B: "Jahandar Shah", C: "The Sayyed Brothers", D: "Saadat Khan" }, ans: "(C)" },
+            { id: 25, question: "The founder of the autonomous kingdom of Avadh was—", options: { A: "Saadat Khan Burhan-ul-Mulk", B: "Safdar Jang", C: "Murshid Kuli Khan", D: "Hussain Kuli Khan" }, ans: "(A)" },
+            { id: 26, question: "Who is the author of Safinat-ul-Aulia ?", options: { A: "Shaikh Ahmad Sarhindi", B: "Mohsin Fani", C: "Dara Shukoh", D: "Jahandar Shah" }, ans: "(C)" },
+            { id: 27, question: "Who made the Madad-i-maash grants completely hereditary ?", options: { A: "Akbar", B: "Shahjahan", C: "Aurangzeb", D: "Bahadur Shah" }, ans: "(D)" },
+            { id: 28, question: "The Ibadatkhana was closed in the year—", options: { A: "1579", B: "1580", C: "1582", D: "1583" }, ans: "(C)" },
+            { id: 29, question: "Who among the following Mughal Emperors made serious attempt to annex Trans-Oxiana ?", options: { A: "Humayun", B: "Akbar", C: "Jahangir", D: "Shahjahan" }, ans: "(D)" },
+            { id: 30, question: "Cultivation of tobacco was introduced in India during the reign of—", options: { A: "Akbar", B: "Jahangir", C: "Shahjahan", D: "Aurangzeb" }, ans: "(B)" },
+            { id: 31, question: "In 1585 Akbar shifted his capital to—", options: { A: "Kabul", B: "Lahore", C: "Fatehpur Sikri", D: "Multan" }, ans: "(B)" },
+            { id: 32, question: "Nasaq during the Mughal Period was—", options: { A: "A system of land revenue assessment", B: "A unit of measurement of land", C: "A Zamindari territory", D: "Revenue free land grant" }, ans: "(A)" },
+            { id: 33, question: "Which of the following mosques is entirely made of marble ?", options: { A: "Jama Masjid at Sikri", B: "Moti Masjid in the Agra Fort", C: "Qila-i-Kuhna Masjid in the Purana Qila of Delhi", D: "Jama Masjid of Delhi" }, ans: "(B)" },
+            { id: 34, question: "Who among the following is the first comprehensive historian of the Marathas ?", options: { A: "M.G. Ranade", B: "G.S. Sardesai", C: "James Cuningham Grant Duff", D: "C.A. Kincaid" }, ans: "(C)" },
+            { id: 35, question: "Who among the following rulers patronized musician Lal Khan Gun Samudra ?", options: { A: "Hussain Shah Sharqi", B: "Islam Shah Sur", C: "Ibrahim Adil Shah II", D: "Shahjahan" }, ans: "(D)" },
+            { id: 36, question: "Dastan-i-Amir-i-Hamza was illustrated during the reign of—", options: { A: "Humayun", B: "Akbar", C: "Jahangir", D: "Shahjahan" }, ans: "(B)" },
+            { id: 37, question: "The English East India Company obtained the lease of Madras in—", options: { A: "1611", B: "1623", C: "1639", D: "1646" }, ans: "(C)" },
+            { id: 38, question: "Who among the following was imprisoned by the Mughal Emperor Jahangir ?", options: { A: "Gosain Jadrup", B: "Miyan Mir", C: "Guru Ramdas", D: "Shaikh Ahmad Sarhindi" }, ans: "(D)" },
+            { id: 39, question: "In 1739 the Portuguese lost their possessions of Salsette and Bassein to—", options: { A: "The Dutch", B: "The English", C: "The Mughals", D: "The Marathas" }, ans: "(D)" },
+            { id: 40, question: "Lohgarh Fort was built by—", options: { A: "Guru Hargovind", B: "Guru Teg Bahadur", C: "Guru Govind Singh", D: "Banda Bahadur" }, ans: "(C)" },
+            { id: 41, question: "If a tank has a capacity of 1000 liters and is filled by two pipes at rates of 20 liters/hour and 30 liters/hour respectively, how long will it take to fill the tank when both pipes are working?", options: { A: "20 hours", B: "25 hours", C: "33.33 hours", D: "40 hours" }, ans: "(B)" },
+            { id: 42, question: "A tank can be filled by one pipe in 10 hours. If it is filled by that pipe and drained by another pipe that can empty it in 5 hours, how long will it take to fill the tank?", options: { A: "4 hours", B: "5 hours", C: "6 hours", D: "10 hours" }, ans: "(A)" },
+            { id: 43, question: "If 5 workers can complete a task in 20 days, how many days will it take for 10 workers to complete the same task?", options: { A: "10 days", B: "15 days", C: "20 days", D: "25 days" }, ans: "(A)" },
+            { id: 44, question: "A can finish a job in 6 hours, and B can finish it in 4 hours. How long will they take to complete the job if they work together?", options: { A: "2.4 hours", B: "3 hours", C: "3.6 hours", D: "4 hours" }, ans: "(B)" },
+            { id: 45, question: "How many times a day, the hands of a clock are straight ?", options: { A: "22", B: "24", C: "44", D: "48" }, ans: "(C)" },
+            { id: 46, question: "In a single throw of a die, what is the probability of getting a number greater than 4 ?", options: { A: "1/2", B: "1/3", C: "2/3", D: "1/4" }, ans: "(B)" },
+            { id: 47, question: "The angle of elevation of the top of a tower from a certain distance is 30°. If the observer moves 20 meters towards the tower, the angle of elevation of the top of the tower increases by 15°. The height of the tower is :", options: { A: "17.3 meters", B: "21.9 meters", C: "27.3 meters", D: "30 meters" }, ans: "(C)" },
+            { id: 48, question: "Anand and Deepak started a business investing Rs.22,500 and Rs.35,000 respectively. Out of a total profit of Rs.13,800, Deepak’s share is :", options: { A: "Rs.5400", B: "Rs.7200", C: "Rs.8400", D: "Rs.9600" }, ans: "(C)" },
+            { id: 49, question: "A, B & C started a business with their investments in the ratio of 1 : 3 : 5. After 4 months, A invested the same amount as before and B and C withdrew half of their investments. The ratio of their profits at the end of the year is :", options: { A: "4 : 3 : 5", B: "5 : 6 : 10", C: "6 : 5 : 10", D: "10 : 5 : 6" }, ans: "(B)" },
+            { id: 50, question: "If a quarter kg of potato costs 60 paise, how many paise will 200 gram cost ?", options: { A: "48 paise", B: "54 paise", C: "56 paise", D: "72 paise" }, ans: "(B)" },
+            { id: 51, question: "What is the primary purpose of local bodies?", options: { A: "National defense", B: "Local governance", C: "International relations", D: "Central planning" }, ans: "(B)" },
+            { id: 52, question: "Which constitutional amendment in India is known for strengthening local self-governance?", options: { A: "61st Amendment", B: "73rd Amendment", C: "74th Amendment", D: "86th Amendment" }, ans: "(B)" },
+            { id: 53, question: "Which of the following can NOT propose a constitutional amendment?", options: { A: "Member of Parliament", B: "State Legislative Assembly", C: "President of India", D: "Rajya Sabha member" }, ans: "(B)" },
+            { id: 54, question: "What majority is required for an amendment that does not alter the federal structure?", options: { A: "Simple majority in one house", B: "Special majority", C: "Simple majority in both houses", D: "No majority required" }, ans: "(C)" },
+            { id: 55, question: "In which of the following forms of local bodies do representatives serve for a term of five years?", options: { A: "Gram Panchayat", B: "Municipal Corporation", C: "Both A and B", D: "None of the above" }, ans: "(C)" },
+            { id: 56, question: "Which of the following is NOT a type of urban local body in India?", options: { A: "Municipalities", B: "Zilla Panchayat", C: "Municipal Corporations", D: "Town Panchayats" }, ans: "(B)" },
+            { id: 57, question: "What is the governing body of a Gram Panchayat called?", options: { A: "Sarpanch", B: "Pradhan", C: "Mukhiya", D: "Ward Member" }, ans: "(A)" },
+            { id: 58, question: "Which article of the Indian Constitution deals with the composition of Panchayats?", options: { A: "Article 40", B: "Article 243A", C: "Article 243B", D: "Article 243D" }, ans: "(C)" },
+            { id: 59, question: "The 74th Constitutional Amendment Act pertains to which level of local governance?", options: { A: "Rural", B: "Urban", C: "Both Rural and Urban", D: "None of the above" }, ans: "(B)" },
+            { id: 60, question: "Which is the highest decision-making body in a Municipal Corporation?", options: { A: "Mayor", B: "Municipal Council", C: "Municipal Secretary", D: "Municipal Commissioner" }, ans: "(D)" },
+            { id: 61, question: "Ramani was born on March 21, 2004. Ravi was born 7 days before Ramani. The Republic Day of that year falls on Monday. On which day was Ravi born ?", options: { A: "Sunday", B: "Monday", C: "Saturday", D: "Tuesday" }, ans: "(A)" },
+            { id: 62, question: "48² + 2 x 48 x 52 + 52² is", options: { A: "42", B: "100²", C: "99²", D: "1000" }, ans: "(B)" },
+            { id: 63, question: "In a row of girls, Meena is 8th from left and Radha is 13th from right. If they interchange their position, Meena becomes 23rd from left. How many girls are there in the row ?", options: { A: "35", B: "36", C: "40", D: "41" }, ans: "(A)" },
+            { id: 64, question: "The main purpose of using a Modem is", options: { A: "to link one computer with another", B: "it provides internet services", C: "to convert analog signal into digital signal and vice versa", D: "it is a computer device" }, ans: "(C)" },
+            { id: 65, question: "A step by step method for solving a problem is", options: { A: "a construct", B: "a recursion", C: "an iteration", D: "an algorithm" }, ans: "(D)" },
+            { id: 66, question: "Which is the largest network in the world ?", options: { A: "Local Area Network", B: "Wide Area Network", C: "Internet", D: "Metropolitan Area Network" }, ans: "(C)" },
+            { id: 67, question: "Which of the following is not a search engine ?", options: { A: "mosaic", B: "Excite", C: "Lycas", D: "Alta Vista" }, ans: "(A)" },
+            { id: 68, question: "Match List I with List II.\nList I\n(P) Epinephrine\n(Q) Parathormone\n(R) Oxytocin\n(S) Leutinizing Harmone\nList II\n1. Uterine contractions\n2. Water Resorption\n3. Ca2+ uptake\n4. Glycogen breakdown\n5. Thyroid hormone synthesis\n6. Progesterone secretion\nCodes:\nP Q R S", options: { A: "1 2 5 6", B: "5 6 1 2", C: "5 2 3 4", D: "4 3 1 6" }, ans: "(D)" },
+            { id: 69, question: "Pick out the wrong statement :", options: { A: "The accessory reproductive organ is prostate", B: "Leydig cells are found in testes", C: "The ovum develops inside the Graafian folicle", D: "Androgen is secreted by ovary" }, ans: "(D)" },
+            { id: 70, question: "Which of the following sequences shows the correct order of flow of genetic information ?", options: { A: "DNA replication -> Transcription -> RNA Translation -> Proteins", B: "DNA replication -> Translation -> RNA Transcription -> Proteins", C: "DNA replication -> Translation -> DNA Transcription -> Proteins", D: "DNA replication -> Transcription -> DNA Translation -> Proteins" }, ans: "(A)" },
+            { id: 71, question: "Mitochondria are semi-autonomous organelles because they contain", options: { A: "mRNA and rRNA", B: "DNA and RNA", C: "RNA and ribosomes", D: "DNA and ribosomes" }, ans: "(D)" },
+            { id: 72, question: "Which is wrongly matched ?", options: { A: "Pellagra—Niacin deficiency", B: "Peristalsis—Vitamin A deficiency", C: "Scurvy—Vitamin C deficiency", D: "Rickets—Vitamin D deficiency" }, ans: "(B)" },
+            { id: 73, question: "Arrange the following divisions of classification of the plant kingdom in descending order.\nI. Division Pteridophyta\nII. Division Thallophyta\nIII. Division Spermatophyta\nIV. Division Bryophyta\nCodes:", options: { A: "IV, II, III, I", B: "III, I, IV, II", C: "II, I, IV, III", D: "I, IV, II, III" }, ans: "(B)" },
+            { id: 74, question: "Identify the kind of movement exhibited by the Mimosa pudica (sensitive plant)", options: { A: "Nyctinastic movement", B: "Thigmonastic movement", C: "Photonastic movement", D: "Seismonastic movement" }, ans: "(D)" },
+            { id: 75, question: "Consider the following statements with reference to the surface tension :\nI. Falling rain drops are spherical due to surface tension.\nII. Oil has greater surface tension than water.\nIII. To prevent breeding of mosquitoes, oil is sprayed on the surface of water in pools.\nWhich of the above statements are correct ?", options: { A: "I and III only", B: "II only", C: "I only", D: "All the three are correct" }, ans: "(A)" },
+            { id: 76, question: "The transmitting device that blocks signals between a cell phone and the base station is a", options: { A: "Cell phone diverter", B: "Cell phone shield", C: "Cell phone jammer", D: "Cell phone masks" }, ans: "(C)" },
+            { id: 77, question: "Consider the following statements :\nAssertion (A) : Force cannot be added to pressure\nReason (R) : Their dimensions are different.\nNow select your answer using the codes given below.", options: { A: "(A) is correct but (R) is wrong", B: "(A) is wrong but (R) is correct", C: "Both (A) and (R) are wrong", D: "(A) and (R) are correct and (R) is correct explanation of (A)" }, ans: "(D)" },
+            { id: 78, question: "Sky appears blue due to the phenomenon of", options: { A: "interference of light rays", B: "dispersion of light rays", C: "polarization of light rays", D: "scattering of light by air molecules" }, ans: "(D)" },
+            { id: 79, question: "The reasons for high air pollution in India are given below. Which of them is not correct ?\nI. Uncontrolled growth of vehicle population\nII. Use of high quality fuel\nIII. Wrong siting of industries\nIV. No pollution control steps in early stage\nCodes:", options: { A: "I and II", B: "II", C: "III", D: "III and IV" }, ans: "(B)" },
+            { id: 80, question: "The Union Territory with lowest population density as per 2011 Census is", options: { A: "Lakshadweep", B: "Andaman and Nicobar islands", C: "Puducherry", D: "Daman and Diu" }, ans: "(B)" },
+            { id: 81, question: "In which part of India does saffron grow ?", options: { A: "Darjeeling district", B: "Kashmir", C: "Hills in Madhya Pradesh", D: "Nilgiri Hills" }, ans: "(B)" },
+            { id: 82, question: "India is one of the largest producer of which of the following spices ?\n1. Black pepper\n2. Cardamom\n3. Cloves\n4. Ginger\nSelect the correct answer by using the codes given below :", options: { A: "1 and 3", B: "2 and 3", C: "1, 2 and 4", D: "3 and 4" }, ans: "(C)" },
+            { id: 83, question: "What does hail consist of ?", options: { A: "Granular ice", B: "Crystals of ice", C: "Water droplets", D: "Masses of ice in layers one above the other" }, ans: "(D)" },
+            { id: 84, question: "Which of the following countries fought the first of the opium wars?", options: { A: "Russia - China", B: "Britain - Indonesia", C: "China - Britain", D: "Japan - China" }, ans: "(C)" },
+            { id: 85, question: "Nicolas Leonard Sadi Carnot, the noted French physicist is associated with what branch of study?", options: { A: "Thermodynamics", B: "Sub atomic particle theory", C: "Superconductivity", D: "None of these" }, ans: "(A)" },
+            { id: 86, question: "Which dance is in the form of dance drama in Kerala and is usually performed in the open and lasts the whole night ?", options: { A: "Mohiniattam", B: "Kathakali", C: "Ottam Thullal", D: "Kuchipudi" }, ans: "(B)" },
+            { id: 87, question: "Which statement of the following is true for IMF ?", options: { A: "It is not an agency of UNO", B: "It can grant loan to any country of the world", C: "It can grant loan to state Govt. of a country", D: "It grants loan only to member nations" }, ans: "(D)" },
+            { id: 88, question: "The cause of deflation is—", options: { A: "Lack of goods and services as compared to money supply", B: "Lack of imports as compared to exports", C: "Lack of money supply as compared to supply of goods and services", D: "None of these" }, ans: "(C)" },
+            { id: 89, question: "Which of the following is a better measure of economic development ?", options: { A: "Employment", B: "Size of exports", C: "Rural consumption", D: "National Income" }, ans: "(D)" },
+            { id: 90, question: "Match List I with List II and select the correct answer using the code given below the Lists–\nList I (Place)\nA. Jabalpur\nB. Bengaluru\nC. Modinagar\nD. Ballarpur\nList II (Industry)\n1. Petro-chemical\n2. Information Technology\n3. Paper\n4. Automobile\nCode:\nA B C D", options: { A: "4 1 2 3", B: "3 1 2 4", C: "3 2 1 4", D: "4 2 1 3" }, ans: "(D)" },
+            { id: 91, question: "Arrange the following districts in descending order in terms of first, second and third places secured by them in the Mudhalamaichar Koppai – 2024 sports events held in Chennai.", options: { A: "Coimbatore, Chengalput, Chennai", B: "Chengalput, Coimbatore, Chennai", C: "Chennai, Coimbatore, Chengalput", D: "Chennai, Chengalput, Coimbatore" }, ans: "(D)" },
+            { id: 92, question: "Who was the commander of forces of Puli Thevar who faught valiantly against the British forces led by Khan Sahib and died of injury ?", options: { A: "Vellaiyathevar", B: "Kattapomman", C: "Venni Kaladi", D: "Vanchinathan" }, ans: "(C)" },
+            { id: 93, question: "Khan Sahib, originally Maruthanayagam Pillai, was hanged by the British government due to a clash with Arcot Nawab. Prior to serving in the British army, Khan Sahib served the officer Jacques Law who was the Governor of ___", options: { A: "Dutch", B: "Portuguese", C: "French", D: "Danes" }, ans: "(C)" },
+            { id: 94, question: "Which city has secured first position in the Swachh Vayu Survekshan (SVS) 2024 Award which is given for controlling air pollution ?", options: { A: "Jaipur", B: "Surat", C: "Kolkata", D: "Varanasi" }, ans: "(B)" },
+            { id: 95, question: "BepiColombo, is a joint mission between which two space agencies?", options: { A: "JAXA and ESA", B: "NASA and ISRO", C: "ISRO and ROSCOSMOS", D: "NASA and CNSA" }, ans: "(A)" },
+            { id: 96, question: "In 2024, the “Responsible Use of Artificial Intelligence in the Military Domain (REAIM)” Summit was held at___", options: { A: "Paris", B: "Seoul", C: "New Delhi", D: "London" }, ans: "(B)" },
+            { id: 97, question: "Which country has become the 101st member to join the International Solar Alliance (ISA) in 2021 ?", options: { A: "Pakistan", B: "Nepal", C: "Bhutan", D: "USA" }, ans: "(D)" },
+            { id: 98, question: "“Soyuz spacecraft”, recently seen in the news, belongs to which country?", options: { A: "Russia", B: "India", C: "China", D: "Germany" }, ans: "(A)" },
+            { id: 99, question: "Which country recently supported India’s bid for permanent membership in the UN Security Council?", options: { A: "Nepal", B: "Sri Lanka", C: "Bhutan", D: "Myanmar" }, ans: "(C)" },
+            { id: 100, question: "Recently, which state secured the top rank in the Urban Governance Index (UGI)?", options: { A: "Odisha", B: "Maharashtra", C: "Kerala", D: "Karnataka" }, ans: "(C)" }
+        ];
+
+        // State Tracking
+        let currentQuestionIndex = 0;
+        const userSelections = {}; // Maps question ID to selected key 'A', 'B', 'C', 'D'
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initDropdown();
+            renderQuestion();
+            setupCopyProtection();
+        });
+
+        // Initialize Quick Question Dropdown
+        function initDropdown() {
+            const selectEl = document.getElementById('question-select');
+            selectEl.innerHTML = '';
+            questionsData.forEach((q, index) => {
+                const opt = document.createElement('option');
+                opt.value = index;
+                opt.textContent = `Question ${q.id}`;
+                selectEl.appendChild(opt);
+            });
+        }
+
+        // Render Current Question Page
+        function renderQuestion() {
+            const q = questionsData[currentQuestionIndex];
+
+            // Update Headers & Indicators
+            document.getElementById('current-q-num').textContent = q.id;
+            document.getElementById('question-badge').textContent = `Q ${q.id}`;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('question-select').value = currentQuestionIndex;
+
+            // Update Question Progress Bar
+            const qPercent = ((currentQuestionIndex + 1) / questionsData.length) * 100;
+            document.getElementById('question-progress-bar').style.width = `${qPercent}%`;
+
+            // Options Container Setup
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            const selectedOption = userSelections[q.id];
+
+            Object.entries(q.options).forEach(([key, val]) => {
+                const isSelected = selectedOption === key;
+
+                const card = document.createElement('label');
+                card.className = `option-card flex items-start p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                    isSelected 
+                        ? 'border-blue-600 bg-blue-50/70 shadow-sm' 
+                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center h-5 mt-0.5">
+                        <input type="checkbox" name="q_option" value="${key}" ${isSelected ? 'checked' : ''} 
+                            onclick="handleOptionSelect('${key}')"
+                            class="w-4 h-4 text-blue-600 bg-slate-100 border-slate-300 rounded focus:ring-blue-500 cursor-pointer">
+                    </div>
+                    <div class="ml-3 flex text-sm sm:text-base text-slate-800">
+                        <span class="font-bold text-slate-900 mr-2">(${key})</span>
+                        <span class="font-medium">${val}</span>
+                    </div>
+                `;
+                optionsContainer.appendChild(card);
+            });
+
+            // Reveal Hidden Answer if option was selected
+            const answerBox = document.getElementById('answer-box');
+            const correctAnswerText = document.getElementById('correct-answer-text');
+
+            if (selectedOption) {
+                correctAnswerText.textContent = q.ans;
+                answerBox.classList.remove('hidden');
+            } else {
+                answerBox.classList.add('hidden');
+            }
+
+            // Update Navigation Buttons Status
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').disabled = currentQuestionIndex === questionsData.length - 1;
+
+            // Update Overall Stats
+            updateOverallProgress();
+        }
+
+        // Handle Option Click Logic
+        function handleOptionSelect(key) {
+            const currentQ = questionsData[currentQuestionIndex];
+            
+            // Toggle selection or replace existing choice
+            if (userSelections[currentQ.id] === key) {
+                delete userSelections[currentQ.id];
+            } else {
+                userSelections[currentQ.id] = key;
+            }
+
+            renderQuestion();
+        }
+
+        // Navigation Controls
+        function navigateQuestion(direction) {
+            const newIndex = currentQuestionIndex + direction;
+            if (newIndex >= 0 && newIndex < questionsData.length) {
+                currentQuestionIndex = newIndex;
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        function jumpToQuestion(index) {
+            currentQuestionIndex = parseInt(index, 10);
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Overall Progress Updates
+        function updateOverallProgress() {
+            const attemptedCount = Object.keys(userSelections).length;
+            document.getElementById('attempted-count').textContent = attemptedCount;
+            const percentage = (attemptedCount / questionsData.length) * 100;
+            document.getElementById('overall-progress-bar').style.width = `${percentage}%`;
+        }
+
+        // Toggle Palette Modal
+        function toggleGridModal() {
+            const modal = document.getElementById('grid-modal');
+            if (modal.classList.contains('hidden')) {
+                renderPaletteGrid();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // Render Question Palette Grid
+        function renderPaletteGrid() {
+            const paletteGrid = document.getElementById('palette-grid');
+            paletteGrid.innerHTML = '';
+
+            questionsData.forEach((q, index) => {
+                const btn = document.createElement('button');
+                const isCurrent = index === currentQuestionIndex;
+                const isAttempted = !!userSelections[q.id];
+
+                let classList = "w-full aspect-square text-xs font-bold rounded-lg border flex items-center justify-center transition-all ";
+                
+                if (isCurrent) {
+                    classList += "bg-blue-600 text-white border-blue-700 ring-2 ring-blue-300";
+                } else if (isAttempted) {
+                    classList += "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600";
+                } else {
+                    classList += "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200";
+                }
+
+                btn.className = classList;
+                btn.textContent = q.id;
+                btn.onclick = () => {
+                    jumpToQuestion(index);
+                    toggleGridModal();
+                };
+
+                paletteGrid.appendChild(btn);
+            });
+        }
+
+        // Security & Copy Protection Logic
+        function setupCopyProtection() {
+            // Block Context Menu (Right Click)
+            document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            // Block Key Combinations (Ctrl+C, Ctrl+U, Ctrl+S, F12, Ctrl+Shift+I)
+            document.addEventListener('keydown', (e) => {
+                if (
+                    e.ctrlKey && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U' || e.key === 's' || e.key === 'S' || e.key === 'a' || e.key === 'A') ||
+                    e.key === 'F12' ||
+                    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))
+                ) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+
+            // Block Cut, Copy, Paste Events
+            ['copy', 'cut', 'paste', 'dragstart', 'drop'].forEach(eventType => {
+                document.addEventListener(eventType, (e) => e.preventDefault());
+            });
+        }
+    </script>
+</body>
+</html>
